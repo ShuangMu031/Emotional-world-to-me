@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "the-new-world"
+version = "0.4.0-cycle10-alpha"
+description = "Unified Timeline-based White-box Emotional World Interaction System"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.scripts]
+the-new-world = "the_new_world.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["the_new_world*"]
+
+[tool.pytest.ini_options]
+testpaths = ["the_new_world/tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.setuptools.package-data]
+"the_new_world" = ["py.typed"]
