@@ -37,6 +37,10 @@ class LLMConfig:
     strict_init: bool = False
     runtime_mode: str = "dev"
 
+    retry_enabled: bool = True
+    retry_max_429: int = 3
+    retry_max_transient: int = 1
+
     TASK_TIER_MAP: Dict[str, str] = field(default_factory=lambda: {
         "emotion_insight": "cheap",
         "context_check": "cheap",

@@ -20,7 +20,7 @@ from the_new_world.runtime.foreground.foreground_loop import ForegroundLoop
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
-_PROJECT_ROOT = _HERE.parent
+_PROJECT_ROOT = _HERE.parent.parent
 
 
 def _make_state() -> RuntimeState:

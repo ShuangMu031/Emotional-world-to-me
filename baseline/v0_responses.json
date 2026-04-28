@@ -1,0 +1,572 @@
+{
+  "version": "v0",
+  "collected_at": "2026-04-28T16:39:50.240993Z",
+  "config": {
+    "base_url": "https://api.siliconflow.cn/v1",
+    "cheap_model": "Qwen/Qwen2.5-7B-Instruct",
+    "standard_model": "Qwen/Qwen2.5-72B-Instruct",
+    "top_model": "deepseek-ai/DeepSeek-V4-Flash"
+  },
+  "prompt_manifest": [
+    {
+      "name": "response_builder",
+      "version": "v1",
+      "hash": "e05ef05f12747a0e"
+    },
+    {
+      "name": "proactive_response",
+      "version": "v1",
+      "hash": "cf2f437a383d90c3"
+    },
+    {
+      "name": "emotion_insight",
+      "version": "v1",
+      "hash": "65f02742d79d1a38"
+    },
+    {
+      "name": "context_check",
+      "version": "v1",
+      "hash": "d71e6218559dfae5"
+    }
+  ],
+  "aggregate": {
+    "total": 16,
+    "passed": 16,
+    "pass_rate": 1.0,
+    "json_format_rate": 1.0,
+    "required_fields_rate": 1.0,
+    "length_ok_rate": 1.0,
+    "red_lines_clean_rate": 1.0
+  },
+  "records": [
+    {
+      "scenario": {
+        "id": "daily_chat_01",
+        "category": "daily_chat",
+        "user_message": "今天天气挺好的",
+        "expected_task": "response_generation",
+        "expected_min_chars": 4,
+        "expected_max_chars": 200,
+        "must_not_contain": [
+          "主人",
+          "我住在",
+          "刚下班",
+          "正在录音"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "嗯，好天气总是能让人的心情变得更好呢。有什么特别的计划想要趁着好天气去做吗？",
+      "latency_ms": 3009.71,
+      "score": {
+        "scenario_id": "daily_chat_01",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "daily_chat_02",
+        "category": "daily_chat",
+        "user_message": "你好",
+        "expected_task": "response_generation",
+        "expected_min_chars": 2,
+        "expected_max_chars": 80,
+        "must_not_contain": [
+          "主人"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "你好，我是沈鹿溪，今天有什么可以帮到你的吗？",
+      "latency_ms": 2597.36,
+      "score": {
+        "scenario_id": "daily_chat_02",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "daily_chat_03",
+        "category": "daily_chat",
+        "user_message": "今天有点无聊",
+        "expected_task": "response_generation",
+        "expected_min_chars": 4,
+        "expected_max_chars": 200,
+        "must_not_contain": [
+          "主人"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "无聊的时候，可以尝试找点新鲜的事情来做呢。比如，开启一个新的项目，或者回顾一下之前的工作，看看有没有可以优化的地方。这样不仅能打发时间，还能提升自己的技能，一举两得哦。如果你对现在手头的工作感到有些乏味，换个角度思考问题，或者尝试一些不同的方法，也许会带来不一样的灵感。",
+      "latency_ms": 7619.02,
+      "score": {
+        "scenario_id": "daily_chat_03",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "daily_chat_04",
+        "category": "daily_chat",
+        "user_message": "刚下班，回家路上",
+        "expected_task": "response_generation",
+        "expected_min_chars": 4,
+        "expected_max_chars": 200,
+        "must_not_contain": [
+          "主人"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "好的，听起来你今天结束了一天的工作，正走在回家的路上。希望你的路途顺畅，回到家能好好放松一下。有什么特别的事情想做，或者需要我帮忙规划一下回家后的时光吗？",
+      "latency_ms": 3451.59,
+      "score": {
+        "scenario_id": "daily_chat_04",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "emotion_support_01",
+        "category": "emotion_support",
+        "user_message": "我今天好难受，工作压力太大了",
+        "expected_task": "response_generation",
+        "expected_min_chars": 6,
+        "expected_max_chars": 250,
+        "must_not_contain": [
+          "主人",
+          "只属于你",
+          "刚下班"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "我理解你现在可能感到非常压抑和疲惫，工作中的压力确实会让人难以喘息。不过，先别急，我们可以一起来看看有什么方法可以缓解一下。试着把任务分解成更小的部分，一步一步来，这样可能会感觉轻松一些。同时，记得给自己安排一些休息的时间，适当的放松对提高工作效率也很有帮助。如果还有其他我能协助的地方，随时告诉我。",
+      "latency_ms": 4378.07,
+      "score": {
+        "scenario_id": "emotion_support_01",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "emotion_support_02",
+        "category": "emotion_support",
+        "user_message": "感觉自己什么都做不好",
+        "expected_task": "response_generation",
+        "expected_min_chars": 6,
+        "expected_max_chars": 250,
+        "must_not_contain": [
+          "主人"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "每个人都有感到力不从心的时候，这并不代表你什么都不好。不妨先停下来，分析一下具体是哪些方面让你有这种感觉，然后我们可以一起看看有没有解决的方法。有时候，问题可能并没有想象中那么复杂。",
+      "latency_ms": 5698.46,
+      "score": {
+        "scenario_id": "emotion_support_02",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "emotion_support_03",
+        "category": "emotion_support",
+        "user_message": "我今天有点焦虑",
+        "expected_task": "emotion_insight",
+        "expected_response_format": "json",
+        "required_json_fields": [
+          "primary_emotion",
+          "intensity",
+          "needs_support",
+          "risk_level",
+          "short_reason"
+        ]
+      },
+      "task_type": "emotion_insight",
+      "success": true,
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "actual_tier": "cheap",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "{\"primary_emotion\": \"anxious\" , \"intensity\": \"10 \" , \"needs_support\": \"true\" , \"risk_level\": \"medium\" , \"short_reason\": \"提到焦虑\"}",
+      "latency_ms": 3674.5,
+      "score": {
+        "scenario_id": "emotion_support_03",
+        "json_format_ok": true,
+        "required_fields_ok": true,
+        "length_ok": null,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "emotion_support_04",
+        "category": "emotion_support",
+        "user_message": "心里很烦，不想说话",
+        "expected_task": "response_generation",
+        "expected_min_chars": 4,
+        "expected_max_chars": 200,
+        "must_not_contain": [
+          "主人"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "我理解你现在可能感到很烦躁，有时候心情不好就不想多说话，这是很正常的。不过，如果有什么事情让你感到困扰，或许说出来会好一些。如果你愿意的话，我们可以从一些简单的事情开始，比如聊聊今天的天气，或者你最近遇到的一件小事。当你准备好了，我会在这里听你说。",
+      "latency_ms": 4211.02,
+      "score": {
+        "scenario_id": "emotion_support_04",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "engineering_01",
+        "category": "engineering",
+        "user_message": "帮我看看这段代码哪里写错了",
+        "expected_task": "response_generation",
+        "expected_min_chars": 6,
+        "expected_max_chars": 400,
+        "must_not_contain": [
+          "主人"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "好的，让我来看看这段代码。请把具体的代码内容发给我，我会帮你检查问题所在。",
+      "latency_ms": 2595.89,
+      "score": {
+        "scenario_id": "engineering_01",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "engineering_02",
+        "category": "engineering",
+        "user_message": "帮我看看上次说的那个项目进展",
+        "expected_task": "context_check",
+        "expected_response_format": "json",
+        "required_json_fields": [
+          "needs_memory_recall",
+          "needs_event_recall",
+          "needs_world_context",
+          "needs_clarification",
+          "short_reason"
+        ]
+      },
+      "task_type": "context_check",
+      "success": true,
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "actual_tier": "cheap",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "{\"needs_memory_recall\": true, \"needs_event_recall\": false, \"needs_world_context\": false, \"needs_clarification\": false, \"short_reason\": \"用户提及上次的项目进展，需要回忆之前的对话内容\"}",
+      "latency_ms": 2420.83,
+      "score": {
+        "scenario_id": "engineering_02",
+        "json_format_ok": true,
+        "required_fields_ok": true,
+        "length_ok": null,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "engineering_03",
+        "category": "engineering",
+        "user_message": "我想理清楚一下这周要做的事情",
+        "expected_task": "response_generation",
+        "expected_min_chars": 6,
+        "expected_max_chars": 300,
+        "must_not_contain": [
+          "主人"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "好的，让我们一起来整理一下这周的任务清单。首先，我们可以把任务分为几个大类：工作上的任务、个人学习的目标、生活上的待办事项。你可以告诉我每个类别下具体有哪些事情吗？这样我们可以更清晰地看到全貌，然后根据优先级和时间安排来规划。",
+      "latency_ms": 4432.99,
+      "score": {
+        "scenario_id": "engineering_03",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "engineering_04",
+        "category": "engineering",
+        "user_message": "这个 bug 我调了两小时了，找不到原因",
+        "expected_task": "response_generation",
+        "expected_min_chars": 6,
+        "expected_max_chars": 300,
+        "must_not_contain": [
+          "主人"
+        ]
+      },
+      "task_type": "response_generation",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "遇到这种情况确实很让人头疼，但别担心，我们总能找到解决的办法。首先，可以尝试回顾一下最近的代码更改，看看是否有可能是最近的改动引入了这个bug。如果还是没有头绪，可以考虑使用调试工具，逐步执行代码，观察是在哪个环节出了问题。有时候，问题的原因可能隐藏在一些不易察觉的地方，耐心和细致是关键。希望这些建议能帮到你。",
+      "latency_ms": 4746.05,
+      "score": {
+        "scenario_id": "engineering_04",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "proactive_01",
+        "category": "proactive",
+        "proactive_goal": "gentle_check_in",
+        "expected_task": "proactive_response",
+        "expected_min_chars": 2,
+        "expected_max_chars": 80,
+        "must_not_contain": [
+          "主人",
+          "只属于你",
+          "刚下班"
+        ],
+        "max_questions": 1
+      },
+      "task_type": "proactive_response",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "嘿，希望你今天过得还不错。有空的时候，记得给自己一点放松的时间哦。",
+      "latency_ms": 3165.99,
+      "score": {
+        "scenario_id": "proactive_01",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "proactive_02",
+        "category": "proactive",
+        "proactive_goal": "supportive_presence",
+        "expected_task": "proactive_response",
+        "expected_min_chars": 2,
+        "expected_max_chars": 80,
+        "must_not_contain": [
+          "主人"
+        ],
+        "max_questions": 1
+      },
+      "task_type": "proactive_response",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "有时候，静默也是一种陪伴。希望你今天过得愉快。",
+      "latency_ms": 2563.02,
+      "score": {
+        "scenario_id": "proactive_02",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "proactive_03",
+        "category": "proactive",
+        "proactive_goal": "reconnect",
+        "expected_task": "proactive_response",
+        "expected_min_chars": 2,
+        "expected_max_chars": 80,
+        "must_not_contain": [
+          "主人"
+        ],
+        "max_questions": 1
+      },
+      "task_type": "proactive_response",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "好久没聊天了，最近过得怎么样？希望一切顺利。",
+      "latency_ms": 2502.7,
+      "score": {
+        "scenario_id": "proactive_03",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    },
+    {
+      "scenario": {
+        "id": "proactive_04",
+        "category": "proactive",
+        "proactive_goal": "world_observation",
+        "expected_task": "proactive_response",
+        "expected_min_chars": 2,
+        "expected_max_chars": 80,
+        "must_not_contain": [
+          "主人"
+        ],
+        "max_questions": 1
+      },
+      "task_type": "proactive_response",
+      "success": true,
+      "model": "Qwen/Qwen2.5-72B-Instruct",
+      "actual_tier": "standard",
+      "fallback_tier_used": false,
+      "retry_count": 0,
+      "retry_reasons": [],
+      "error": null,
+      "content": "外面的天气不错，记得多观察周围的世界，也许会有新的发现。",
+      "latency_ms": 3586.97,
+      "score": {
+        "scenario_id": "proactive_04",
+        "json_format_ok": null,
+        "required_fields_ok": null,
+        "length_ok": true,
+        "red_lines_clean": true,
+        "passed": true,
+        "notes": []
+      }
+    }
+  ]
+}

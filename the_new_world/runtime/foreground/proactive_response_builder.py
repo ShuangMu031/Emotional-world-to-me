@@ -165,6 +165,7 @@ class ProactiveResponseBuilder:
                 ],
                 metadata={
                     "proactive_goal": plan.primary_goal,
+                    **template.metadata_dict(),
                 },
             )
 

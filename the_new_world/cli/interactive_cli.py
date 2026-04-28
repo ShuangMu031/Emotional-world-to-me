@@ -5,6 +5,12 @@ from the_new_world.runtime.bootstrap.startup import Startup
 from the_new_world.runtime.background.background_loop import BackgroundLoop
 from the_new_world.runtime.foreground.foreground_loop import ForegroundLoop
 from the_new_world.core.state.runtime_state import RuntimeState
+from the_new_world.core.observability import (
+    build_weekly_digest, compute_health, render_brief, render_detailed,
+    render_diff, render_digest_markdown, render_health, render_llm_only,
+    write_digest,
+)
+from the_new_world.core.observability.decision_explainer import explain as explain_turn
 
 
 class InteractiveCLI:
@@ -16,6 +22,8 @@ class InteractiveCLI:
         self._background: Optional[BackgroundLoop] = startup.background
         self._orchestrator = startup.orchestrator
         self._trace_store = startup.trace_store
+        self._trace_archive = startup.trace_archive
+        self._bad_case_archiver = startup.bad_case_archiver
         self._debug: bool = False
         self._step_mode: bool = False
         self._step_pending_msg: str = ""
@@ -32,8 +40,9 @@ class InteractiveCLI:
         ]
 
     def run(self) -> None:
+        from the_new_world import __version__ as _version
         print("=" * 60)
-        print("  the_new_world  v0.4.0-cycle10-alpha")
+        print(f"  the_new_world  v{_version}")
         print("  沈鹿溪 · 交互式对话终端")
         print()
         print("  输入文本 → 对话")
@@ -82,6 +91,12 @@ class InteractiveCLI:
             "/debug": self._cmd_debug,
             "/step": self._cmd_step,
             "/next": self._cmd_next,
+            "/explain": self._cmd_explain,
+            "/bad": self._cmd_bad,
+            "/view": self._cmd_view,
+            "/metrics": self._cmd_metrics,
+            "/diff": self._cmd_diff,
+            "/digest": self._cmd_digest,
         }
 
         handler = handlers.get(cmd)
@@ -132,16 +147,22 @@ class InteractiveCLI:
     def _cmd_help(self, args: str) -> None:
         print()
         print("可用命令：")
-        print("  /help          显示此帮助")
-        print("  /exit          退出")
-        print("  /tick          手动触发后台 tick")
-        print("  /trace         查看最近 trace")
-        print("  /state         查看 RuntimeState 摘要")
-        print("  /memory        查看短期记忆摘要")
-        print("  /pending       查看等待中的 followups / outbound candidates")
-        print("  /debug on|off  开关白盒调试输出")
-        print("  /step on|off   开关逐步执行模式")
-        print("  /next          逐步模式下，执行下一步")
+        print("  /help               显示此帮助")
+        print("  /exit               退出")
+        print("  /tick               手动触发后台 tick")
+        print("  /trace [N|--llm]    查看最近 N 条 trace 摘要（默认 5）；--llm 只看 LLM 调用")
+        print("  /view [turn_id]     深度查看一个 turn 的完整决策链")
+        print("  /explain [turn_id]  用中文解释这一轮她为什么这么做（默认最近一轮）")
+        print("  /bad [tag]          列出最近坏样本；可加 tag 筛某类")
+        print("  /metrics [N]        最近 N 条 turn 的健康看板（默认 50）")
+        print("  /diff A B           对比两个 turn 的 ActionPlan / LLM 调用差异")
+        print("  /digest [save]      生成本周周报（含漂移检测）；加 save 落盘到 .data/digests/weekly/")
+        print("  /state              查看 RuntimeState 摘要")
+        print("  /memory             查看短期记忆摘要")
+        print("  /pending            查看等待中的 followups / outbound candidates")
+        print("  /debug on|off       开关白盒调试输出")
+        print("  /step on|off        开关逐步执行模式")
+        print("  /next               逐步模式下，执行下一步")
         print()
 
     def _cmd_exit(self, args: str) -> None:
@@ -161,19 +182,140 @@ class InteractiveCLI:
                 print(f"鹿溪（主动）：{r.response_message}")
 
     def _cmd_trace(self, args: str) -> None:
-        traces = self._trace_store.get_recent(5)
+        parts = args.split()
+        llm_only = "--llm" in parts
+        n = 5
+        for p in parts:
+            if p.isdigit():
+                n = int(p)
+                break
+
+        if self._trace_archive is None:
+            print("(trace archive 未配置)")
+            return
+        snaps = self._trace_archive.load_recent(count=n)
         print()
-        print("--- 最近 trace ---")
-        if not traces:
-            print("(无记录)")
-        for t in reversed(traces):
-            depth = getattr(t, 'depth', 0)
-            depth_prefix = "  " * depth
-            parent = getattr(t, 'parent_trace_id', None)
-            print(f"{depth_prefix}[{t.event_type}] steps={len(t.steps)} result={t.result}")
-            if parent:
-                print(f"  parent={parent[:12]}...")
-        print(f"trace_depth: {self._trace_store.trace_depth}")
+        print(f"--- 最近 {n} 条持久化 trace ---")
+        if not snaps:
+            print("(无记录 — 还没跑过任何 turn)")
+            print()
+            return
+        for s in snaps:
+            if llm_only:
+                print(render_llm_only(s))
+                print()
+            else:
+                print(render_brief(s))
+        print()
+
+    def _cmd_view(self, args: str) -> None:
+        if self._trace_archive is None:
+            print("(trace archive 未配置)")
+            return
+        target = args.strip()
+        snap = None
+        if target.isdigit():
+            snap = self._trace_archive.load_by_turn_id(int(target))
+        else:
+            recent = self._trace_archive.load_recent(count=1)
+            snap = recent[-1] if recent else None
+        if snap is None:
+            print("找不到对应 turn。")
+            return
+        print()
+        print(render_detailed(snap))
+        print()
+
+    def _cmd_explain(self, args: str) -> None:
+        if self._trace_archive is None:
+            print("(trace archive 未配置)")
+            return
+        target = args.strip()
+        snap = None
+        if target.isdigit():
+            snap = self._trace_archive.load_by_turn_id(int(target))
+        else:
+            recent = self._trace_archive.load_recent(count=1)
+            snap = recent[-1] if recent else None
+        if snap is None:
+            print("没有可解释的 turn —— 还没说过话。")
+            return
+        print()
+        print(f"=== 解释 turn #{snap.turn_id} ===")
+        print(explain_turn(snap))
+        print()
+
+    def _cmd_metrics(self, args: str) -> None:
+        if self._trace_archive is None:
+            print("(trace archive 未配置)")
+            return
+        n = 50
+        parts = args.split()
+        for p in parts:
+            if p.isdigit():
+                n = int(p)
+                break
+        snaps = self._trace_archive.load_recent(count=n)
+        if not snaps:
+            print("(还没有任何 turn)")
+            return
+        print()
+        print(render_health(compute_health(snaps)))
+        print()
+
+    def _cmd_digest(self, args: str) -> None:
+        if self._trace_archive is None:
+            print("(trace archive 未配置)")
+            return
+        save = "save" in args.lower()
+        if save:
+            path = write_digest(self._trace_archive)
+            print(f"\n[saved] {path}\n")
+        else:
+            digest = build_weekly_digest(self._trace_archive)
+            print()
+            print(render_digest_markdown(digest))
+            print()
+
+    def _cmd_diff(self, args: str) -> None:
+        if self._trace_archive is None:
+            print("(trace archive 未配置)")
+            return
+        parts = args.split()
+        if len(parts) != 2 or not all(p.isdigit() for p in parts):
+            print("用法：/diff A B   （两个 turn_id）")
+            return
+        a, b = int(parts[0]), int(parts[1])
+        snap_a = self._trace_archive.load_by_turn_id(a)
+        snap_b = self._trace_archive.load_by_turn_id(b)
+        if snap_a is None or snap_b is None:
+            print(f"找不到 turn {a} 或 {b}")
+            return
+        print()
+        print(render_diff(snap_a, snap_b))
+        print()
+
+    def _cmd_bad(self, args: str) -> None:
+        if self._bad_case_archiver is None or self._trace_archive is None:
+            print("(bad case archiver 未配置)")
+            return
+        tag = args.strip() or None
+        files = self._bad_case_archiver.list_recent(count=20, tag=tag)
+        print()
+        if tag:
+            print(f"--- 最近坏样本（tag={tag}）---")
+        else:
+            print("--- 最近坏样本（全部 tag）---")
+        if not files:
+            print("(无坏样本)")
+            print()
+            return
+        for f in files:
+            try:
+                snap = self._trace_archive.load_by_path(f)
+                print(render_brief(snap))
+            except Exception as e:
+                print(f"  {f.name}  [load_failed: {e}]")
         print()
 
     def _cmd_state(self, args: str) -> None:

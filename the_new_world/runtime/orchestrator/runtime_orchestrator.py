@@ -7,6 +7,9 @@ from the_new_world.core.events.event_types import EventType
 from the_new_world.core.events.dispatcher import EventDispatcher
 from the_new_world.core.observability.event_logger import EventLogger
 from the_new_world.core.observability.trace_store import TraceStore
+from the_new_world.core.observability.trace_archive import TraceArchive
+from the_new_world.core.observability.turn_snapshot import build_turn_snapshot
+from the_new_world.core.observability.health_snapshotter import HealthSnapshotter
 from the_new_world.supervisor.supervisor_kernel import SupervisorKernel
 from the_new_world.supervisor.action_plan import ActionPlan, ActionStep
 from the_new_world.supervisor.proactive_planner import ProactivePlanner
@@ -54,11 +57,17 @@ class RuntimeOrchestrator:
         prompt_registry=None,
         llm_enabled: bool = False,
         llm_router=None,
+        trace_archive: Optional["TraceArchive"] = None,
+        bad_case_archiver=None,
+        health_snapshotter: Optional["HealthSnapshotter"] = None,
     ) -> None:
         self._supervisor = supervisor
         self._dispatcher = dispatcher
         self._event_logger = event_logger
         self._trace_store = trace_store
+        self._trace_archive = trace_archive
+        self._bad_case_archiver = bad_case_archiver
+        self._health_snapshotter = health_snapshotter
         self._context_assembler = ContextAssembler(trace_store=trace_store)
         self._writeback_manager = WritebackManager()
         self._proactive_planner = ProactivePlanner()
@@ -87,6 +96,10 @@ class RuntimeOrchestrator:
         self._trace_store.start_whitebox_trace(trace_id, state.clock.logical.turn_id)
 
         planned_steps: list = []
+        archive_action_plan: Optional[ActionPlan] = None
+        archive_response_message: str = ""
+        archive_should_emit: bool = False
+        archive_writeback_summary: Optional[WritebackSummary] = None
 
         try:
             self._trace_store.add_step({
@@ -228,6 +241,11 @@ class RuntimeOrchestrator:
 
             action_plan.planned_steps = planned_steps
 
+            archive_action_plan = action_plan
+            archive_response_message = response_message
+            archive_should_emit = should_emit
+            archive_writeback_summary = writeback_summary
+
             execution_summary: Dict[str, Any] = {
                 "envelope_source": envelope.source_type.value,
                 "context_layers": {
@@ -262,8 +280,66 @@ class RuntimeOrchestrator:
             })
             raise
         finally:
-            self._trace_store.end_whitebox_trace(trace_id=trace_id)
-            self._trace_store.end_trace(result="orchestrated_or_error")
+            wb_closed = self._trace_store.end_whitebox_trace(trace_id=trace_id)
+            tr_closed = self._trace_store.end_trace(result="orchestrated_or_error")
+            self._maybe_archive_turn(
+                trace_id=trace_id,
+                envelope=envelope,
+                state=state,
+                wb_closed=wb_closed,
+                tr_closed=tr_closed,
+                action_plan=archive_action_plan,
+                response_message=archive_response_message,
+                should_emit=archive_should_emit,
+                writeback_summary=archive_writeback_summary,
+            )
+
+    def _maybe_archive_turn(
+        self,
+        *,
+        trace_id: str,
+        envelope: RuntimeEnvelope,
+        state: RuntimeState,
+        wb_closed,
+        tr_closed,
+        action_plan: Optional[ActionPlan],
+        response_message: str,
+        should_emit: bool,
+        writeback_summary: Optional[WritebackSummary],
+    ) -> None:
+        if self._trace_archive is None:
+            return
+        try:
+            wb_dict = wb_closed.to_dict() if wb_closed is not None else {}
+            steps = list(getattr(tr_closed, "steps", []) or [])
+            duration_ms = float(getattr(wb_closed, "duration_ms", 0.0) or 0.0)
+            ap_dict = action_plan.to_full_dict() if action_plan is not None else {}
+            wb_summary = writeback_summary.to_dict() if writeback_summary is not None else {}
+
+            snapshot = build_turn_snapshot(
+                turn_id=state.clock.logical.turn_id,
+                trace_id=trace_id,
+                envelope_source=envelope.source_type.value,
+                user_message=envelope.text or "",
+                response_message=response_message or "",
+                should_emit=bool(should_emit),
+                action_plan_dict=ap_dict,
+                whitebox_dict=wb_dict,
+                trace_steps=steps,
+                writeback_summary_dict=wb_summary,
+                duration_ms=duration_ms,
+            )
+            path = self._trace_archive.persist(snapshot)
+
+            if self._bad_case_archiver is not None:
+                self._bad_case_archiver.maybe_archive(snapshot, path)
+            if self._health_snapshotter is not None:
+                self._health_snapshotter.maybe_snapshot()
+        except Exception as e:
+            self._trace_store.add_step({
+                "step": "trace_archive_error",
+                "error": f"{type(e).__name__}: {e}",
+            })
 
     def _prepare_user_input(
         self, state: RuntimeState, envelope: RuntimeEnvelope

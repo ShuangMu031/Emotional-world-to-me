@@ -3,12 +3,103 @@
 ## 基本信息
 
 - 项目名称: the_new_world
-- 版本: 0.4.0-cycle10-alpha
+- 版本: 0.4.0a14（单源 `the_new_world/__init__.py:__version__`）
 - Python: >=3.10
-- 当前阶段: 周期十进行中
-- 已完成: 周期一至周期九
-- 当前重点: Tool System v0 — ToolRegistry / ToolRequest / ToolExecutor / 低风险工具
-- 下一阶段: 周期十 工具系统完善
+- 当前阶段: 周期十三完成（评估基础设施侧）
+- 已完成: 周期一至周期十三（C12 + C13 全部代码侧、合成长跑通过）
+- 待用户操作: 30 天真实试运行 + C13.7 评估周期（论文准备）
+- 下一阶段（建议）: C13.5 RuntimeStateView 重构 → C13.7 评估周期 → 投稿 workshop
+
+## 周期十三落地速查（2026-04-29）
+
+新增模块：
+- `the_new_world/core/observability/drift_detector.py` — 6 维漂移检测 + JS 散度计算
+- `the_new_world/core/observability/health_snapshotter.py` — 每日健康快照持久化
+- `the_new_world/core/observability/weekly_digest.py` — 中文周报 markdown + JSON
+
+新增脚本：
+- `scripts/backup_data.py` — `.data/` 目录打包成 tar.gz
+- `scripts/restore_data.py` — 还原 tar.gz；版本号校验 + 拒绝覆盖
+- `scripts/longrun_simulate.py` — N 天 × M 轮合成长跑（验证基础设施）
+
+新增 CLI：
+- `/digest [save]` — 生成本周周报，加 `save` 落盘
+
+新增数据目录：
+- `.data/health/<YYYY-MM-DD>.json` — 每日健康快照
+- `.data/digests/weekly/<YYYY-Www>.md` + `.json` — 周报
+
+测试：
+- `tests/observability/test_cycle13_drift.py` 14 项
+- `tests/runtime/test_cycle13_backup.py` 3 项
+
+测试现状：**541 passed, 3 skipped**（C12 524 + C13 17 = 541）。
+
+## 周期十二完善期落地速查（2026-04-29 第二轮）
+
+C12 增量（H/I/J）：
+- `the_new_world/core/observability/health_metrics.py` — 跨 turn 聚合 + 命令行渲染
+- `the_new_world/core/observability/trace_filter.py` — TurnFilter（since/until/tag/source/only_emit）
+- `the_new_world/core/observability/__init__.py` — 公共 API 门面
+- `the_new_world/core/observability/trace_viewer.py` 新增 `render_diff`
+- `scripts/trace_view.py` 新增 `--metrics / --diff A B / --since / --until / --source / --only-emit`
+- `the_new_world/cli/interactive_cli.py` 新增 `/metrics [N]` `/diff A B`
+
+工程债偿还：
+- `the_new_world/__init__.py` 单源版本号 `0.4.0a13`；`pyproject.toml` `dynamic = ["version"]`
+- `the_new_world/config/env_binding.py` — 声明式 EnvBinding；专项回归 `tests/config/test_env_binding.py` 16 项
+- `the_new_world/runtime/bootstrap/startup.py` `_apply_env_to_config` 从 100+ 行缩为 4 行
+- `tests/` 重组为 11 个域目录（core/supervisor/memory/world/triggers/llm/runtime/observability/config/quality/smoke）
+- `tests/quality/test_quality_baseline.py` 与 `tests/llm/test_cycle11_integration.py` 的 `parents[2]→parents[3]`；`tests/supervisor/test_cycle8_cleanup.py` 的 `_PROJECT_ROOT` 调整
+
+测试现状：**524 passed, 3 skipped**（增加 16 项 env_binding 回归）。
+
+## 周期十二落地速查（2026-04-29）
+
+新增模块：
+- `the_new_world/core/observability/turn_snapshot.py` — TurnSnapshot 数据载体
+- `the_new_world/core/observability/trace_archive.py` — `.data/traces/<日期>/` 落盘
+- `the_new_world/core/observability/bad_case_detector.py` — 7 条规则的坏样本检测
+- `the_new_world/core/observability/bad_case_archive.py` — `.data/bad_cases/<日期>/<tag>/`
+- `the_new_world/core/observability/trace_viewer.py` — brief / detailed / llm_only 渲染
+- `the_new_world/core/observability/decision_explainer.py` — 中文决策解释（纯规则）
+
+接入点：
+- `the_new_world/runtime/orchestrator/runtime_orchestrator.py` — finally 阶段挂 `_maybe_archive_turn`
+- `the_new_world/runtime/bootstrap/startup.py` — 默认创建 TraceArchive + BadCaseArchiver
+
+CLI / 脚本：
+- `the_new_world/cli/interactive_cli.py` — `/trace [N|--llm]`、`/view [turn]`、`/explain [turn]`、`/bad [tag]`
+- `scripts/trace_view.py` — 独立浏览器 `--last / --turn / --explain / --bad / --tag`
+
+测试：
+- `the_new_world/tests/test_cycle12_observability.py` — 32 项全过
+
+顺手修复：
+- `_apply_env_to_config` 中 OPENAI_MODEL_CHEAP/STANDARD/TOP override 现在严格检查 `provider == "openai"`，不再无差别覆盖 SF 模型名（C12 上线即捕获）
+
+测试现状：540 passed, 3 skipped。
+
+## 周期十一落地速查（2026-04-29）
+
+新增/修改文件：
+- `the_new_world/prompts/prompt_registry.py` — `PromptTemplate` 加 `version`，自动 SHA256 hash
+- `the_new_world/prompts/CHANGELOG.md` — Prompt 版本变更日志
+- `the_new_world/llm/openai_compatible_provider.py` — 新增 `RetryConfig`，429/瞬时错误退避重试
+- `the_new_world/llm/llm_config.py` — 新增 `retry_enabled` / `retry_max_429` / `retry_max_transient`
+- `the_new_world/llm/tiered_provider.py` — 把 RetryConfig 透传到 OpenAICompatibleProvider
+- `the_new_world/llm/llm_router.py` — trace 新增 `prompt_id/version/hash`、`retry_count/reasons`，按 `runtime_mode=prod` 时降级写 stderr 警告
+- `the_new_world/runtime/bootstrap/startup.py` — `prod` 模式默认 strict_init=True；启动横幅；router 接收 runtime_mode
+- `the_new_world/quality/scoring.py` — 4 维评分（JSON 格式 / 必填字段 / 长度合理 / 红线扫描）
+- `baseline/scenarios.json` — 16 条覆盖 4 类场景的样本集
+- `the_new_world/tests/test_quality_baseline.py` — 14 项评分器单测
+- `the_new_world/tests/test_cycle11_integration.py` — 12 项集成测试（含真实 API skip）
+- `scripts/collect_baseline_v0.py` — 真实 API 基线采集脚本
+- `scripts/stress_simulate.py` — 50/100 轮压力预检脚本
+- `pyproject.toml` — 注册 `integration` pytest mark
+
+测试现状：473 passed, 3 skipped。Mock 端 50 轮压力 0 失败、内存增长 0.9 MB。
+真实 API 验证（待人工触发）：见 `项目的未来规划.md` C11 出口标准 1/5/6。
 
 ## 快速启动
 

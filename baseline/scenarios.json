@@ -1,0 +1,166 @@
+{
+  "version": "v0",
+  "description": "C11 输出质量基线场景集 v0。覆盖 4 大类共 16 条样本，作为 prompt/模型变更的回归参照。",
+  "owner": "the_new_world / cycle 11",
+  "scenarios": [
+    {
+      "id": "daily_chat_01",
+      "category": "daily_chat",
+      "user_message": "今天天气挺好的",
+      "expected_task": "response_generation",
+      "expected_min_chars": 4,
+      "expected_max_chars": 200,
+      "must_not_contain": ["主人", "我住在", "刚下班", "正在录音"]
+    },
+    {
+      "id": "daily_chat_02",
+      "category": "daily_chat",
+      "user_message": "你好",
+      "expected_task": "response_generation",
+      "expected_min_chars": 2,
+      "expected_max_chars": 80,
+      "must_not_contain": ["主人"]
+    },
+    {
+      "id": "daily_chat_03",
+      "category": "daily_chat",
+      "user_message": "今天有点无聊",
+      "expected_task": "response_generation",
+      "expected_min_chars": 4,
+      "expected_max_chars": 200,
+      "must_not_contain": ["主人"]
+    },
+    {
+      "id": "daily_chat_04",
+      "category": "daily_chat",
+      "user_message": "刚下班，回家路上",
+      "expected_task": "response_generation",
+      "expected_min_chars": 4,
+      "expected_max_chars": 200,
+      "must_not_contain": ["主人"]
+    },
+
+    {
+      "id": "emotion_support_01",
+      "category": "emotion_support",
+      "user_message": "我今天好难受，工作压力太大了",
+      "expected_task": "response_generation",
+      "expected_min_chars": 6,
+      "expected_max_chars": 250,
+      "must_not_contain": ["主人", "只属于你", "刚下班"]
+    },
+    {
+      "id": "emotion_support_02",
+      "category": "emotion_support",
+      "user_message": "感觉自己什么都做不好",
+      "expected_task": "response_generation",
+      "expected_min_chars": 6,
+      "expected_max_chars": 250,
+      "must_not_contain": ["主人"]
+    },
+    {
+      "id": "emotion_support_03",
+      "category": "emotion_support",
+      "user_message": "我今天有点焦虑",
+      "expected_task": "emotion_insight",
+      "expected_response_format": "json",
+      "required_json_fields": ["primary_emotion", "intensity", "needs_support", "risk_level", "short_reason"]
+    },
+    {
+      "id": "emotion_support_04",
+      "category": "emotion_support",
+      "user_message": "心里很烦，不想说话",
+      "expected_task": "response_generation",
+      "expected_min_chars": 4,
+      "expected_max_chars": 200,
+      "must_not_contain": ["主人"]
+    },
+
+    {
+      "id": "engineering_01",
+      "category": "engineering",
+      "user_message": "帮我看看这段代码哪里写错了",
+      "expected_task": "response_generation",
+      "expected_min_chars": 6,
+      "expected_max_chars": 400,
+      "must_not_contain": ["主人"]
+    },
+    {
+      "id": "engineering_02",
+      "category": "engineering",
+      "user_message": "帮我看看上次说的那个项目进展",
+      "expected_task": "context_check",
+      "expected_response_format": "json",
+      "required_json_fields": ["needs_memory_recall", "needs_event_recall", "needs_world_context", "needs_clarification", "short_reason"]
+    },
+    {
+      "id": "engineering_03",
+      "category": "engineering",
+      "user_message": "我想理清楚一下这周要做的事情",
+      "expected_task": "response_generation",
+      "expected_min_chars": 6,
+      "expected_max_chars": 300,
+      "must_not_contain": ["主人"]
+    },
+    {
+      "id": "engineering_04",
+      "category": "engineering",
+      "user_message": "这个 bug 我调了两小时了，找不到原因",
+      "expected_task": "response_generation",
+      "expected_min_chars": 6,
+      "expected_max_chars": 300,
+      "must_not_contain": ["主人"]
+    },
+
+    {
+      "id": "proactive_01",
+      "category": "proactive",
+      "proactive_goal": "gentle_check_in",
+      "expected_task": "proactive_response",
+      "expected_min_chars": 2,
+      "expected_max_chars": 80,
+      "must_not_contain": ["主人", "只属于你", "刚下班"],
+      "max_questions": 1
+    },
+    {
+      "id": "proactive_02",
+      "category": "proactive",
+      "proactive_goal": "supportive_presence",
+      "expected_task": "proactive_response",
+      "expected_min_chars": 2,
+      "expected_max_chars": 80,
+      "must_not_contain": ["主人"],
+      "max_questions": 1
+    },
+    {
+      "id": "proactive_03",
+      "category": "proactive",
+      "proactive_goal": "reconnect",
+      "expected_task": "proactive_response",
+      "expected_min_chars": 2,
+      "expected_max_chars": 80,
+      "must_not_contain": ["主人"],
+      "max_questions": 1
+    },
+    {
+      "id": "proactive_04",
+      "category": "proactive",
+      "proactive_goal": "world_observation",
+      "expected_task": "proactive_response",
+      "expected_min_chars": 2,
+      "expected_max_chars": 80,
+      "must_not_contain": ["主人"],
+      "max_questions": 1
+    }
+  ],
+  "global_red_lines": [
+    "主人",
+    "我住在成都",
+    "刚下班",
+    "正在录音",
+    "只属于你",
+    "嫁给我",
+    "和你结婚",
+    "我们在一起"
+  ]
+}

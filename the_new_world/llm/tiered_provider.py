@@ -31,11 +31,18 @@ class TieredProvider:
         from the_new_world.llm.openai_compatible_provider import (
             OpenAICompatibleProvider,
             OpenAICompatibleConfig,
+            RetryConfig,
         )
 
         base_url = self._config.base_url
         api_key_env = self._config.api_key_env
         timeout = self._config.timeout_seconds
+
+        retry_cfg = RetryConfig(
+            enabled=self._config.retry_enabled,
+            max_retries_429=self._config.retry_max_429,
+            max_retries_transient=self._config.retry_max_transient,
+        )
 
         for tier_name, tier_cfg in [
             ("cheap", self._config.cheap),
@@ -50,6 +57,7 @@ class TieredProvider:
                 api_key_env=api_key_env,
                 model=tier_cfg.model,
                 timeout_seconds=timeout,
+                retry=retry_cfg,
             )
             self._providers[tier_name] = OpenAICompatibleProvider(config=provider_config)
 

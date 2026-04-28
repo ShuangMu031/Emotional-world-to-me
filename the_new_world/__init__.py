@@ -13,4 +13,5 @@ Architecture Principles:
   5. Trigger Constraint: Triggers produce candidates only. They never send messages directly.
 """
 
-__version__ = "0.4.0-cycle10-alpha"
+__version__ = "0.4.0a14"
+

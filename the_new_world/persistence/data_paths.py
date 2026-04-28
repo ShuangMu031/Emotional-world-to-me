@@ -10,6 +10,10 @@ PROFILES_DIR = os.path.join(DATA_ROOT, "profiles")
 WORLD_DIR = os.path.join(DATA_ROOT, "world")
 NPCS_DIR = os.path.join(DATA_ROOT, "npcs")
 WORLD_EVENTS_DIR = os.path.join(DATA_ROOT, "world_events")
+TRACES_DIR = os.path.join(DATA_ROOT, "traces")
+BAD_CASES_DIR = os.path.join(DATA_ROOT, "bad_cases")
+HEALTH_DIR = os.path.join(DATA_ROOT, "health")
+DIGESTS_WEEKLY_DIR = os.path.join(DATA_ROOT, "digests", "weekly")
 
 ALL_DIRS = [
     MEMORY_DIR,
@@ -20,6 +24,10 @@ ALL_DIRS = [
     WORLD_DIR,
     NPCS_DIR,
     WORLD_EVENTS_DIR,
+    TRACES_DIR,
+    BAD_CASES_DIR,
+    HEALTH_DIR,
+    DIGESTS_WEEKLY_DIR,
 ]
 
 

@@ -53,6 +53,7 @@ class EmotionInsightModule(ModuleContract):
                     )),
                 ],
                 response_format="json",
+                metadata=dict(template.metadata_dict()),
             )
 
             response = self._call_llm(request)

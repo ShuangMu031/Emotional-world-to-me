@@ -1,4 +1,5 @@
 import os
+import sys
 from typing import Optional
 
 from the_new_world.core.state.runtime_state import RuntimeState, create_empty_runtime
@@ -9,6 +10,9 @@ from the_new_world.core.events.event_types import EventType
 from the_new_world.core.observability.event_logger import EventLogger
 from the_new_world.core.observability.change_log import ChangeLog
 from the_new_world.core.observability.trace_store import TraceStore
+from the_new_world.core.observability.trace_archive import TraceArchive
+from the_new_world.core.observability.bad_case_archive import BadCaseArchiver
+from the_new_world.core.observability.health_snapshotter import HealthSnapshotter
 from the_new_world.supervisor.supervisor_kernel import SupervisorKernel
 from the_new_world.supervisor.modules.input_interpreter import InputInterpreter
 from the_new_world.supervisor.modules.emotion_insight_stub import EmotionInsightStub
@@ -74,106 +78,11 @@ class Startup:
             pass
 
     def _apply_env_to_config(self):
-        cfg = self._config.llm
-
-        runtime_mode = os.environ.get("RUNTIME_MODE", "").lower()
-        if runtime_mode in ("dev", "prod"):
-            cfg.runtime_mode = runtime_mode
-
-        strict = os.environ.get("STRICT_LLM_INIT", "").lower()
-        if strict in ("true", "1", "yes"):
-            cfg.strict_init = True
-        elif strict in ("false", "0", "no"):
-            cfg.strict_init = False
-
-        sf_base_url = os.environ.get("SILICONFLOW_BASE_URL", "")
-        if sf_base_url:
-            cfg.base_url = sf_base_url
-
-        sf_api_key = os.environ.get("SILICONFLOW_API_KEY", "")
-        if sf_api_key and cfg.provider == "siliconflow":
-            cfg.api_key_env = "SILICONFLOW_API_KEY"
-
-        timeout_str = os.environ.get("SF_TIMEOUT_SECONDS", "")
-        if timeout_str:
-            try:
-                cfg.timeout_seconds = int(timeout_str)
-            except ValueError:
-                pass
-
-        model_cheap = os.environ.get("SF_MODEL_CHEAP", "")
-        if model_cheap:
-            cfg.cheap.model = model_cheap
-
-        model_standard = os.environ.get("SF_MODEL_STANDARD", "")
-        if model_standard:
-            cfg.standard.model = model_standard
-
-        model_top = os.environ.get("SF_MODEL_TOP", "")
-        if model_top:
-            cfg.top.model = model_top
-
-        cheap_temp = os.environ.get("SF_CHEAP_TEMPERATURE", "")
-        if cheap_temp:
-            try:
-                cfg.cheap.temperature = float(cheap_temp)
-            except ValueError:
-                pass
-
-        cheap_tokens = os.environ.get("SF_CHEAP_MAX_TOKENS", "")
-        if cheap_tokens:
-            try:
-                cfg.cheap.max_tokens = int(cheap_tokens)
-            except ValueError:
-                pass
-
-        std_temp = os.environ.get("SF_STANDARD_TEMPERATURE", "")
-        if std_temp:
-            try:
-                cfg.standard.temperature = float(std_temp)
-            except ValueError:
-                pass
-
-        std_tokens = os.environ.get("SF_STANDARD_MAX_TOKENS", "")
-        if std_tokens:
-            try:
-                cfg.standard.max_tokens = int(std_tokens)
-            except ValueError:
-                pass
-
-        top_temp = os.environ.get("SF_TOP_TEMPERATURE", "")
-        if top_temp:
-            try:
-                cfg.top.temperature = float(top_temp)
-            except ValueError:
-                pass
-
-        top_tokens = os.environ.get("SF_TOP_MAX_TOKENS", "")
-        if top_tokens:
-            try:
-                cfg.top.max_tokens = int(top_tokens)
-            except ValueError:
-                pass
-
-        openai_key = os.environ.get("OPENAI_API_KEY", "")
-        if openai_key and cfg.provider == "openai":
-            cfg.api_key_env = "OPENAI_API_KEY"
-
-        openai_base = os.environ.get("OPENAI_BASE_URL", "")
-        if openai_base and cfg.provider == "openai":
-            cfg.base_url = openai_base
-
-        openai_cheap = os.environ.get("OPENAI_MODEL_CHEAP", "")
-        if openai_cheap:
-            cfg.cheap.model = openai_cheap
-
-        openai_std = os.environ.get("OPENAI_MODEL_STANDARD", "")
-        if openai_std:
-            cfg.standard.model = openai_std
-
-        openai_top = os.environ.get("OPENAI_MODEL_TOP", "")
-        if openai_top:
-            cfg.top.model = openai_top
+        from the_new_world.config.env_binding import (
+            LLM_BINDINGS, apply_bindings, apply_special_overrides,
+        )
+        apply_bindings(self._config, LLM_BINDINGS)
+        apply_special_overrides(self._config)
 
     def _build_llm_provider(self):
         from the_new_world.llm.mock_provider import MockLLMProvider
@@ -231,23 +140,42 @@ class Startup:
         from the_new_world.llm.tiered_provider import TieredProvider
         from the_new_world.llm.mock_provider import MockLLMProvider
 
+        runtime_mode = self._config.llm.runtime_mode
+
         if isinstance(provider, TieredProvider):
             fallback = MockLLMProvider()
             return LLMRouter(
                 provider=provider,
                 fallback_provider=fallback,
                 trace_store=self._trace_store,
+                runtime_mode=runtime_mode,
             )
 
         if isinstance(provider, MockLLMProvider):
-            return LLMRouter(provider=provider, trace_store=self._trace_store)
+            return LLMRouter(
+                provider=provider,
+                trace_store=self._trace_store,
+                runtime_mode=runtime_mode,
+            )
 
         fallback = MockLLMProvider()
         return LLMRouter(
             provider=provider,
             fallback_provider=fallback,
             trace_store=self._trace_store,
+            runtime_mode=runtime_mode,
         )
+
+    def _print_runtime_banner(self):
+        cfg = self._config.llm
+        line = (
+            f"[startup] runtime_mode={cfg.runtime_mode} "
+            f"provider={cfg.provider} "
+            f"strict_init={cfg.strict_init} "
+            f"retry_enabled={cfg.retry_enabled} "
+            f"llm_enabled={cfg.enabled}"
+        )
+        sys.stderr.write(line + "\n")
 
     def _build_prompt_registry(self):
         from the_new_world.prompts.default_registry import default_prompt_registry
@@ -374,11 +302,16 @@ class Startup:
         self._event_logger = EventLogger()
         self._change_log = ChangeLog()
         self._trace_store = TraceStore()
+        self._trace_archive = TraceArchive()
+        self._bad_case_archiver = BadCaseArchiver()
+        self._health_snapshotter = HealthSnapshotter(archive=self._trace_archive)
         self._timeline_engine = TimelineEngine()
 
         if not self._skip_env_load:
             self._load_env()
             self._apply_env_to_config()
+
+        self._print_runtime_banner()
 
         self._llm_provider = self._build_llm_provider()
         self._prompt_registry = self._build_prompt_registry()
@@ -398,6 +331,9 @@ class Startup:
             prompt_registry=self._prompt_registry,
             llm_enabled=self._config.llm.enabled,
             llm_router=self._llm_router,
+            trace_archive=self._trace_archive,
+            bad_case_archiver=self._bad_case_archiver,
+            health_snapshotter=self._health_snapshotter,
         )
 
         self._foreground = ForegroundLoop(
@@ -478,6 +414,18 @@ class Startup:
     @property
     def trace_store(self) -> Optional[TraceStore]:
         return self._trace_store
+
+    @property
+    def trace_archive(self) -> Optional[TraceArchive]:
+        return self._trace_archive
+
+    @property
+    def bad_case_archiver(self):
+        return self._bad_case_archiver
+
+    @property
+    def health_snapshotter(self):
+        return self._health_snapshotter
 
     @property
     def llm_provider(self):

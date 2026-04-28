@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "the-new-world"
-version = "0.4.0-cycle10-alpha"
+dynamic = ["version"]
 description = "Unified Timeline-based White-box Emotional World Interaction System"
 requires-python = ">=3.10"
 license = {text = "MIT"}
@@ -22,12 +22,18 @@ the-new-world = "the_new_world.__main__:main"
 [tool.setuptools.packages.find]
 include = ["the_new_world*"]
 
+[tool.setuptools.dynamic]
+version = {attr = "the_new_world.__version__"}
+
 [tool.pytest.ini_options]
 testpaths = ["the_new_world/tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short"
+markers = [
+    "integration: tests that exercise real external services or full end-to-end paths; auto-skip when API keys are absent",
+]
 
 [tool.setuptools.package-data]
 "the_new_world" = ["py.typed"]

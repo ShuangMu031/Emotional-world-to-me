@@ -230,6 +230,7 @@ class ResponseBuilder:
                 metadata={
                     "action_goal": plan.primary_goal,
                     "speak_mode": plan.speak_mode,
+                    **template.metadata_dict(),
                 },
             )
 
